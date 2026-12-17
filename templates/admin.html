@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ration Card Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='CSS/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fb;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .dashboard {
+            max-width: 1250px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #173b70;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #198754;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+        }
+
+        .edit-btn {
+            background: #0d6efd;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .filter-btn {
+            background: #173b70;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #0d6efd;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #666;
+            margin-top: 0;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .active-card {
+            border-left-color: #198754;
+        }
+
+        .inactive-card {
+            border-left-color: #dc3545;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            min-width: 0;
+        }
+
+        .chart-box h2 {
+            font-size: 18px;
+            color: #173b70;
+            margin-top: 0;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .filter-box h2 {
+            color: #173b70;
+            margin-top: 0;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            min-width: 170px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .table-box h2 {
+            color: #173b70;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        th {
+            background: #173b70;
+            color: white;
+        }
+
+        tbody tr:hover {
+            background: #f5f9ff;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d1e7dd;
+            color: #146c43;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .actions .btn {
+            padding: 8px 11px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .filter-form input,
+            .filter-form select {
+                width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Telangana Ration Card Management System</p>
+        </div>
+
+        
+<div class="header-actions">
+
+    <a href="{{ url_for('add_ration_card') }}"
+       class="btn add-btn">
+        + Add Ration Card
+    </a>
+
+    <a href="{{ url_for('analytics_dashboard') }}"
+       class="btn add-btn">
+        Analytics Dashboard
+    </a>
+
+    <a href="{{ url_for('ration_monitor') }}"
+       class="btn add-btn">
+        Monthly Ration Monitoring
+    </a>
+
+    <a href="{{ url_for('analytics_dashboard') }}#shortage-verification"
+       class="btn add-btn">
+        Shortage Verification
+    </a>
+
+    <a href="{{ url_for('live_distribution') }}"
+       class="btn add-btn">
+        Live Distribution
+    </a>
+
+    <a href="{{ url_for('logout') }}"
+       class="btn logout-btn">
+        Logout
+    </a>
+
+</div>
+
+
+    <!-- STATISTICS CARDS -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Ration Cards</h3>
+            <p>{{ total }}</p>
+        </div>
+
+        <div class="stat-card active-card">
+            <h3>Active Cards</h3>
+            <p>{{ active }}</p>
+        </div>
+
+        <div class="stat-card inactive-card">
+            <h3>Inactive Cards</h3>
+            <p>{{ inactive }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+    <div class="charts">
+
+        <div class="chart-box">
+            <h2>Active vs Inactive Cards</h2>
+
+            <div class="chart-container">
+                <canvas
+    id="statusChart"
+    data-active="{{ active }}"
+    data-inactive="{{ inactive }}">
+</canvas>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h2>District-wise Ration Cards</h2>
+
+            <div class="chart-container">
+                <canvas
+    id="districtChart"
+    data-district-labels='[{% for item in districts %}{{ item[0] | tojson }}{% if not loop.last %},{% endif %}{% endfor %}]'
+    data-district-counts='[{% for item in districts %}{{ item[1] | tojson }}{% if not loop.last %},{% endif %}{% endfor %}]'>
+</canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filter-box">
+
+        <h2>Search and Filter Cards</h2>
+
+        <form method="GET"
+              action="{{ url_for('admin_dashboard') }}"
+              class="filter-form">
+
+            <input type="text"
+                   name="search"
+                   placeholder="Search card number or name"
+                   value="{{ search }}">
+
+            <select name="district">
+
+                <option value="">All Districts</option>
+
+                {% for district in district_names %}
+                    <option value="{{ district }}"
+                        {% if district_filter == district %}selected{% endif %}>
+                        {{ district }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <select name="status">
+
+                <option value="">All Statuses</option>
+
+                <option value="Active"
+                    {% if status_filter == 'Active' %}selected{% endif %}>
+                    Active
+                </option>
+
+                <option value="Inactive"
+                    {% if status_filter == 'Inactive' %}selected{% endif %}>
+                    Inactive
+                </option>
+
+            </select>
+
+            <button type="submit" class="btn filter-btn">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- RATION CARD TABLE -->
+    <div class="table-box">
+
+        <h2>Ration Card Records</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Card Number</th>
+                    <th>Holder Name</th>
+                    <th>District</th>
+                    <th>Shop Number</th>
+                    <th>Card Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for card in cards %}
+
+                <tr>
+
+                    <td>{{ card[0] }}</td>
+                    <td>{{ card[1] }}</td>
+                    <td>{{ card[2] }}</td>
+                    <td>{{ card[3] }}</td>
+                    <td>{{ card[4] }}</td>
+
+                    <td>
+                        {% if card[5] == 'Active' %}
+                            <span class="status status-active">Active</span>
+                        {% else %}
+                            <span class="status status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="actions">
+
+                            <a href="{{ url_for('edit_ration_card', card_number=card[0]) }}"
+                               class="btn edit-btn">
+                                Edit
+                            </a>
+
+                            <form action="{{ url_for('delete_ration_card', card_number=card[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this ration card?');">
+
+                                <button type="submit" class="btn delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No ration card records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- CHARTS SCRIPT -->
+<script>
+
+// Get status chart element
+const statusCanvas = document.getElementById("statusChart");
+
+if (statusCanvas) {
+
+    const activeCount = Number(statusCanvas.dataset.active || 0);
+    const inactiveCount = Number(statusCanvas.dataset.inactive || 0);
+
+    new Chart(statusCanvas, {
+        type: "pie",
+
+        data: {
+            labels: ["Active", "Inactive"],
+
+            datasets: [{
+                data: [activeCount, inactiveCount],
+                backgroundColor: [
+                    "#198754",
+                    "#dc3545"
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+
+
+// Get district chart element
+const districtCanvas = document.getElementById("districtChart");
+
+if (districtCanvas) {
+
+    let districtLabels = [];
+    let districtCounts = [];
+
+    try {
+        districtLabels = JSON.parse(
+            districtCanvas.dataset.districtLabels || "[]"
+        );
+
+        districtCounts = JSON.parse(
+            districtCanvas.dataset.districtCounts || "[]"
+        );
+
+    } catch (error) {
+        console.error("District chart data error:", error);
+    }
+
+    new Chart(districtCanvas, {
+        type: "bar",
+
+        data: {
+            labels: districtLabels,
+
+            datasets: [{
+                label: "Number of Ration Cards",
+                data: districtCounts,
+                backgroundColor: "#0d6efd",
+                borderRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+
+@app.route("/shortage_verification", methods=["POST"])
+def shortage_verification():
+    if not admin_required():
+        return redirect(url_for("login"))
+
+    try:
+        card_number = request.form.get(
+            "card_number", ""
+        ).strip().upper()
+
+        commodity = request.form.get(
+            "commodity", ""
+        ).strip()
+
+        reason = request.form.get(
+            "reason", ""
+        ).strip()
+
+        evidence_reference = request.form.get(
+            "evidence_reference", ""
+        ).strip()
+
+        verification_status = request.form.get(
+            "verification_status", "Pending"
+        ).strip()
+
+        admin_remarks = request.form.get(
+            "admin_remarks", ""
+        ).strip()
+
+        month = int(request.form.get("month", ""))
+        year = int(request.form.get("year", ""))
+
+        expected_qty = float(request.form.get("expected_qty", ""))
+        received_qty = float(request.form.get("received_qty", ""))
+
+        if not 1 <= month <= 12:
+            raise ValueError("Month must be between 1 and 12.")
+
+        if not 2000 <= year <= 2100:
+            raise ValueError("Enter a valid year.")
+
+        if expected_qty < 0 or received_qty < 0:
+            raise ValueError("Quantities cannot be negative.")
+
+        if received_qty > expected_qty:
+            raise ValueError("Received quantity cannot exceed expected quantity.")
+
+        if not card_number or not commodity or not reason:
+            raise ValueError("Please fill in all required fields.")
+
+        if verification_status not in ["Pending", "Verified", "Rejected"]:
+            raise ValueError("Invalid verification status.")
+
+        if verification_status == "Verified" and not evidence_reference:
+            raise ValueError("Evidence reference is required for Verified status.")
+
+        if get_card_details(card_number) is None:
+            raise ValueError("Ration card number was not found.")
+
+        save_shortage_verification(
+            card_number=card_number,
+            month=month,
+            year=year,
+            commodity=commodity,
+            expected_qty=expected_qty,
+            received_qty=received_qty,
+            reason=reason,
+            evidence_reference=evidence_reference,
+            verification_status=verification_status,
+            admin_remarks=admin_remarks,
+            verified_by="admin"
+        )
+
+        flash("Shortage verification record saved successfully.", "success")
+
+    except (ValueError, TypeError) as exc:
+        flash(str(exc), "error")
+
+    except Exception as exc:
+        print("Shortage Verification Error:", repr(exc))
+        flash("Unable to save the shortage record. Check the database and terminal.", "error")
+
+    return redirect(url_for("analytics_dashboard"))

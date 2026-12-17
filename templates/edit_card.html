@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Ration Card</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Edit Ration Card</h1>
+
+        <p><strong>Card Number:</strong> {{ card[0] }}</p>
+
+        {% if error %}
+            <p style="color:red;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>Card Holder Name</label>
+            <input type="text" name="holder_name"
+                   value="{{ card[1] }}" required>
+
+            <label>District</label>
+            <input type="text" name="district"
+                   value="{{ card[2] }}" required>
+
+            <label>Fair Price Shop Number</label>
+            <input type="text" name="shop_number"
+                   value="{{ card[3] }}" required>
+
+            <label>Card Type</label>
+            <select name="card_type" required>
+                <option value="AAY" {% if card[4] == 'AAY' %}selected{% endif %}>AAY</option>
+                <option value="PHH" {% if card[4] == 'PHH' %}selected{% endif %}>PHH</option>
+            </select>
+
+            <label>Status</label>
+            <select name="status" required>
+                <option value="Active" {% if card[5] == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if card[5] == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+
+            <button type="submit">Update Card</button>
+
+        </form>
+
+        <br>
+        <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

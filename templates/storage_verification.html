@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shortage Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0001;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        textarea { min-height: 75px; }
+        button {
+            background: #176b45;
+            color: white;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #eaf0f5; }
+        .table-wrap { overflow-x: auto; }
+        .error { color: #b42318; }
+        .pending { color: #a15c00; font-weight: bold; }
+        .verified { color: #137333; font-weight: bold; }
+        .rejected { color: #b42318; font-weight: bold; }
+        @media(max-width:650px) {
+            .form-grid { grid-template-columns: 1fr; }
+            body { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Shortage Reason Verification</h1>
+    <p>Review recorded beneficiary quantity differences and their supporting evidence.</p>
+
+    <div class="panel">
+        <h2>Record Verification</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-grid">
+
+                <div>
+                    <label>Ration Card Number</label>
+                    <input name="card_number" required placeholder="TG1001">
+                </div>
+
+                <div>
+                    <label>Month (1–12)</label>
+                    <input type="number" name="month" min="1" max="12" required>
+                </div>
+
+                <div>
+                    <label>Year</label>
+                    <input type="number" name="year" min="2000" max="2100" required>
+                </div>
+
+                <div>
+                    <label>Commodity</label>
+                    <select name="commodity" required>
+                        <option value="">Select commodity</option>
+                        <option>Rice</option>
+                        <option>Wheat</option>
+                        <option>Sugar</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Expected Quantity (kg)</label>
+                    <input type="number" step="0.01" min="0" name="expected_qty" required>
+                </div>
+
+                <div>
+                    <label>Received Quantity (kg)</label>
+                    <input type="number" step="0.01" min="0" name="received_qty" required>
+                </div>
+
+                <div>
+                    <label>Recorded Shortage Reason</label>
+                    <input name="reason" required placeholder="Reason reported for the shortage">
+                </div>
+
+                <div>
+                    <label>Evidence Reference</label>
+                    <input name="evidence_reference" placeholder="Receipt / complaint / inspection reference">
+                </div>
+
+                <div>
+                    <label>Verification Status</label>
+                    <select name="verification_status">
+                        <option>Pending</option>
+                        <option>Verified</option>
+                        <option>Rejected</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Admin Remarks</label>
+                    <textarea name="admin_remarks"></textarea>
+                </div>
+
+            </div>
+
+            <p><small>Only select Verified after checking supporting evidence. Enter its reference above.</small></p>
+            <button type="submit">Save Verification</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Verification Records</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Card</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Commodity</th>
+                        <th>Expected</th>
+                        <th>Received</th>
+                        <th>Shortage</th>
+                        <th>Reason</th>
+                        <th>Evidence</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th>Verified By</th>
+                        <th>Verified At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in records %}
+                    <tr>
+                        <td>{{ r["card_number"] }}</td>
+                        <td>{{ r["month"] }}</td>
+                        <td>{{ r["year"] }}</td>
+                        <td>{{ r["commodity"] }}</td>
+                        <td>{{ r["expected_qty"] }}</td>
+                        <td>{{ r["received_qty"] }}</td>
+                        <td>{{ r["shortage_qty"] }}</td>
+                        <td>{{ r["reason"] }}</td>
+                        <td>{{ r["evidence_reference"] or "-" }}</td>
+                        <td class="{{ r['verification_status']|lower }}">
+                            {{ r["verification_status"] }}
+                        </td>
+                        <td>{{ r["admin_remarks"] or "-" }}</td>
+                        <td>{{ r["verified_by"] or "-" }}</td>
+                        <td>{{ r["verified_at"] or "-" }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="13">No verification records available.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p><a href="{{ url_for('analytics_dashboard') }}">Back to Analytics</a></p>
+
+</div>
+</body>
+</html>

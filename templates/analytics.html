@@ -1,0 +1,1032 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telangana Ration Analytics Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: #173b5e;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: #dce8f2;
+        }
+
+        .logout {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1450px;
+            margin: 25px auto;
+        }
+
+        .section-title {
+            margin: 28px 0 15px;
+            color: #173b5e;
+        }
+
+        .feature-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .feature-links a {
+            text-decoration: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .monitor-link {
+            background: #7652a3;
+        }
+
+        .admin-link {
+            background: #536575;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #2878b5;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: #637487;
+            font-size: 15px;
+        }
+
+        .stat-card p {
+            font-size: 29px;
+            font-weight: bold;
+            margin: 13px 0 0;
+            color: #173b5e;
+        }
+
+        .filter-box, .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            margin-bottom: 22px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd5df;
+            border-radius: 6px;
+            background: white;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        button {
+            border: none;
+            background: #176b55;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .reset {
+            display: inline-block;
+            background: #667788;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 330px;
+            width: 100%;
+        }
+
+        .panel h2 {
+            color: #173b5e;
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5eaf0;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf1f7;
+            color: #173b5e;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .increase {
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        .decrease {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #16845b;
+            font-weight: bold;
+        }
+
+        .note, .section-description {
+            color: #68798a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-field {
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .status-verified {
+            background: #d8f3e5;
+            color: #126b43;
+        }
+
+        .status-pending {
+            background: #fff0c2;
+            color: #805b00;
+        }
+
+        .status-rejected {
+            background: #fbdcda;
+            color: #a52822;
+        }
+
+        .message-success {
+            background: #d8f3e5;
+            color: #126b43;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .message-error {
+            background: #fbdcda;
+            color: #a52822;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .monitor-status {
+            font-size: 19px !important;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .chart-container {
+                height: 270px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Telangana Ration Card Analytics</h1>
+        <p>Monthly Ration Monitoring and Distribution Analysis</p>
+    </div>
+
+    <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+</header>
+
+<div class="container">
+
+    <!-- PROJECT FEATURES -->
+
+    <h2 class="section-title">Project Features</h2>
+
+    <div class="feature-links">
+        <a class="monitor-link" href="{{ url_for('ration_monitor') }}">
+            Monthly Ration Monitoring
+        </a>
+
+        <a class="admin-link" href="{{ url_for('admin_dashboard') }}">
+            Manage Ration Cards
+        </a>
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="{% if category == 'success' %}message-success{% else %}message-error{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- DASHBOARD OVERVIEW -->
+
+    <h2 class="section-title">Dashboard Overview</h2>
+
+    <div class="cards">
+
+        <div class="stat-card">
+            <h3>Total Dataset Records</h3>
+            <p>{{ total_records }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Districts</h3>
+            <p>{{ total_districts }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total FPS Shops</h3>
+            <p>{{ total_fps }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>AAY Ration Cards</h3>
+            <p>{{ aay_total }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>PHH Ration Cards</h3>
+            <p>{{ phh_total }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <h2 class="section-title">Filter Analytics</h2>
+
+    <div class="filter-box">
+
+        <form method="GET" action="{{ url_for('analytics_dashboard') }}">
+
+            <div class="filters">
+
+                <div class="filter-group">
+                    <label for="district">Select District</label>
+
+                    <select name="district" id="district">
+                        <option value="">All Districts</option>
+
+                        {% for district in district_options %}
+                            <option value="{{ district }}"
+                                {% if selected_district == district %}selected{% endif %}>
+                                {{ district }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="shop">Select FPS Shop</label>
+
+                    <select name="shop" id="shop">
+                        <option value="">All FPS Shops</option>
+
+                        {% for shop in shop_options %}
+                            <option value="{{ shop }}"
+                                {% if selected_shop == shop %}selected{% endif %}>
+                                {{ shop }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit">Apply Filters</button>
+
+                <a class="reset"
+                   href="{{ url_for('analytics_dashboard') }}">
+                    Reset
+                </a>
+
+            </div>
+        </form>
+    </div>
+
+
+    <!-- SHORTAGE VERIFICATION FORM -->
+
+    <h2 class="section-title">Shortage Reason Verification</h2>
+
+    <div class="panel">
+
+        <h2>Record and Verify Ration Shortage</h2>
+
+        <p class="section-description">
+            Enter the expected and received ration quantities.
+            Check genuine evidence before marking a reason as Verified.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('shortage_verification') }}">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="card_number">Ration Card Number</label>
+
+                    <select name="card_number" id="card_number" required>
+                        <option value="">Select Card</option>
+
+                        {% for card in card_options %}
+                            <option value="{{ card }}">{{ card }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="month">Month</label>
+
+                    <select name="month" id="month" required>
+                        <option value="">Select Month</option>
+
+                        {% for month in range(1, 13) %}
+                            <option value="{{ month }}">
+                                {{ ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][month-1] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="year">Year</label>
+                    <input type="number" name="year" id="year"
+                           min="2000" max="2100"
+                           value="2026" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="commodity">Commodity</label>
+
+                    <select name="commodity" id="commodity" required>
+                        <option value="">Select Commodity</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Wheat">Wheat</option>
+                        <option value="Sugar">Sugar</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="expected_qty">Expected Quantity (kg)</label>
+                    <input type="number" name="expected_qty"
+                           id="expected_qty" min="0"
+                           step="0.01" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="received_qty">Received Quantity (kg)</label>
+                    <input type="number" name="received_qty"
+                           id="received_qty" min="0"
+                           step="0.01" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="reason">Shortage Reason</label>
+
+                    <select name="reason" id="reason" required>
+                        <option value="">Select Reason</option>
+                        <option value="Stock unavailable">Stock unavailable</option>
+                        <option value="Technical issue">Technical issue</option>
+                        <option value="Biometric failure">Biometric failure</option>
+                        <option value="Shop closed">Shop closed</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="verification_status">Verification Status</label>
+
+                    <select name="verification_status"
+                            id="verification_status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Verified">Verified</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="evidence_reference">Evidence Reference</label>
+                    <input type="text" name="evidence_reference"
+                           id="evidence_reference"
+                           placeholder="Complaint or evidence ID">
+                </div>
+
+                <div class="form-field">
+                    <label for="admin_remarks">Admin Remarks</label>
+                    <input type="text" name="admin_remarks"
+                           id="admin_remarks"
+                           placeholder="Enter remarks">
+                </div>
+
+                <div class="form-field full-width">
+                    <button type="submit">
+                        Save Shortage Verification
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+
+    <!-- SHORTAGE RECORDS TABLE -->
+
+    <div class="panel">
+
+        <h2>Shortage Verification Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Card Number</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Commodity</th>
+                        <th>Expected (kg)</th>
+                        <th>Received (kg)</th>
+                        <th>Shortage (kg)</th>
+                        <th>Reason</th>
+                        <th>Evidence</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in shortage_records %}
+
+                    <tr>
+                        <td>{{ item.card_number }}</td>
+                        <td>{{ item.month }}</td>
+                        <td>{{ item.year }}</td>
+                        <td>{{ item.commodity }}</td>
+                        <td>{{ item.expected_qty }}</td>
+                        <td>{{ item.received_qty }}</td>
+                        <td>{{ item.shortage_qty }}</td>
+                        <td>{{ item.reason }}</td>
+                        <td>{{ item.evidence_reference or "Not provided" }}</td>
+
+                        <td>
+                            {% set current_status = item.verification_status %}
+
+                            <span class="status
+                                {% if current_status == 'Verified' %}
+                                    status-verified
+                                {% elif current_status == 'Rejected' %}
+                                    status-rejected
+                                {% else %}
+                                    status-pending
+                                {% endif %}">
+                                {{ current_status }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="10">
+                            No shortage verification records available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+
+    <!-- LIVE DISTRIBUTION MONITORING -->
+
+    <h2 class="section-title">Live Distribution Monitoring</h2>
+
+    <div class="cards">
+
+        <div class="stat-card">
+            <h3>Total Incoming Events</h3>
+            <p>{{ live_events|length }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Monitoring Type</h3>
+            <p class="monitor-status">API Based</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Last Dashboard Check</h3>
+            <p class="monitor-status" id="lastRefresh">Just now</p>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Distribution Transactions</h2>
+
+        <p class="section-description">
+            Incoming transactions received through the authorized API
+            are displayed below. The dashboard checks for new events
+            every 30 seconds by refreshing the page.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Card Number</th>
+                        <th>District</th>
+                        <th>FPS Shop</th>
+                        <th>Commodity</th>
+                        <th>Quantity (kg)</th>
+                        <th>Event Time</th>
+                        <th>Source</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in live_events %}
+
+                    <tr>
+                        <td>{{ event.transaction_id }}</td>
+                        <td>{{ event.card_number }}</td>
+                        <td>{{ event.district or "Not provided" }}</td>
+                        <td>{{ event.fps_shop or "Not provided" }}</td>
+                        <td>{{ event.commodity }}</td>
+                        <td>{{ event.quantity }}</td>
+                        <td>{{ event.event_time }}</td>
+                        <td>{{ event.source }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">
+                            No incoming live distribution events received yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <p class="note">
+        Important: Live monitoring requires an authorized data provider
+        to send transaction details to this project's API. This dashboard
+        does not independently connect to the Telangana Civil Supplies
+        or ePoS system.
+    </p>
+
+
+    <!-- DISTRIBUTION ANALYTICS -->
+
+    <h2 class="section-title">Distribution Analytics</h2>
+
+    <div class="chart-grid">
+
+        <div class="panel">
+            <h2>District-wise Ration Cards</h2>
+
+            <div class="chart-container">
+                <canvas id="districtChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Month-wise Ration Card Comparison</h2>
+
+            <div class="chart-container">
+                <canvas id="monthChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>AAY and PHH Monthly Comparison</h2>
+
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- FPS SHOP TABLE -->
+
+    <h2 class="section-title">Top 10 FPS Shops</h2>
+
+    <div class="panel">
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>District</th>
+                        <th>FPS Shop Number</th>
+                        <th>Total Ration Cards</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for shop in fps_records %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ shop.distName }}</td>
+                        <td>{{ shop.shopNo }}</td>
+                        <td>{{ shop.total_cards }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No FPS shop records found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+
+    <!-- ANOMALY DETECTION -->
+
+    <h2 class="section-title">Unusual Monthly Changes</h2>
+
+    <div class="panel">
+
+        <p class="note">
+            This analysis identifies changes of 30% or more between
+            consecutive months for FPS shops with at least 50 cards
+            in the previous month. These are unusual changes for review,
+            not proof of fraud or incorrect distribution.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>District</th>
+                        <th>FPS Shop</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Previous Count</th>
+                        <th>Current Count</th>
+                        <th>Percentage Change</th>
+                        <th>Change Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in anomaly_records %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.district }}</td>
+                        <td>{{ item.shop }}</td>
+                        <td>{{ item.month }}</td>
+                        <td>{{ item.year }}</td>
+                        <td>{{ item.previous }}</td>
+                        <td>{{ item.current }}</td>
+
+                        <td>
+                            {% if item.change > 0 %}
+                                <span class="increase">
+                                    +{{ item.change }}%
+                                </span>
+                            {% else %}
+                                <span class="decrease">
+                                    {{ item.change }}%
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.direction == "Increase" %}
+                                <span class="increase">Increase</span>
+                            {% else %}
+                                <span class="decrease">Decrease</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="9">
+                            No unusual monthly changes found for the selected filters.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+
+    <p class="note">
+        Dataset source: fpshop-card-status_2018.csv.
+        The dataset contains historical 2018 aggregate FPS shop statistics.
+        It does not represent current live beneficiary-level distribution.
+    </p>
+
+</div>
+
+
+<footer>
+    Telangana Ration Card Status and Monthly Monitoring System
+</footer>
+
+
+<!-- CHARTS -->
+
+<script>
+
+    const districtLabels = {{ district_labels | tojson }};
+    const districtValues = {{ district_values | tojson }};
+
+    const monthLabels = {{ month_labels | tojson }};
+    const monthValues = {{ month_values | tojson }};
+    const monthAay = {{ month_aay | tojson }};
+    const monthPhh = {{ month_phh | tojson }};
+
+
+    // DISTRICT CHART
+
+    new Chart(document.getElementById("districtChart"), {
+        type: "bar",
+
+        data: {
+            labels: districtLabels,
+
+            datasets: [{
+                label: "Total Ration Cards",
+                data: districtValues,
+                backgroundColor: "#2878b5",
+                borderRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+
+    // MONTHLY CHART
+
+    new Chart(document.getElementById("monthChart"), {
+        type: "line",
+
+        data: {
+            labels: monthLabels,
+
+            datasets: [{
+                label: "Total Ration Cards",
+                data: monthValues,
+                borderColor: "#16845b",
+                backgroundColor: "rgba(22,132,91,0.12)",
+                fill: true,
+                tension: 0.3
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+
+    // AAY AND PHH COMPARISON
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "bar",
+
+        data: {
+            labels: monthLabels,
+
+            datasets: [
+                {
+                    label: "AAY Cards",
+                    data: monthAay,
+                    backgroundColor: "#e69a36"
+                },
+                {
+                    label: "PHH Cards",
+                    data: monthPhh,
+                    backgroundColor: "#2878b5"
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+
+    // DISPLAY LAST REFRESH TIME
+
+    document.getElementById("lastRefresh").textContent =
+        new Date().toLocaleTimeString();
+
+
+    // AUTOMATIC DASHBOARD REFRESH EVERY 30 SECONDS
+
+    setTimeout(function () {
+        window.location.reload();
+    }, 30000);
+
+</script>
+
+</body>
+</html>

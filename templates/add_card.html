@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Ration Card</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='CSS/style.css') }}">
+
+    <style>
+        .form-box {
+            text-align: left;
+        }
+
+        .form-box input,
+        .form-box select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-box label {
+            font-weight: bold;
+        }
+
+        .form-box button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            background: #15803d;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            padding: 12px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Add New Ration Card</h1>
+    <p>Enter the ration card details below.</p>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form action="/add_card" method="POST" class="form-box">
+
+        <label>Ration Card Number</label>
+        <input type="text" name="card_number" placeholder="Example: TG1006" required>
+
+        <label>Cardholder Name</label>
+        <input type="text" name="holder_name" placeholder="Enter cardholder name" required>
+
+        <label>District</label>
+        <input type="text" name="district" placeholder="Enter district" required>
+
+        <label>Fair Price Shop Number</label>
+        <input type="text" name="shop_number" placeholder="Example: FPS106" required>
+
+        <label>Card Type</label>
+        <select name="card_type" required>
+            <option value="">Select card type</option>
+            <option value="AAY">AAY</option>
+            <option value="PHH">PHH</option>
+        </select>
+
+        <label>Status</label>
+        <select name="status" required>
+            <option value="">Select status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select>
+
+        <button type="submit">Save Ration Card</button>
+
+    </form>
+
+    <p><a href="/admin">Back to Dashboard</a></p>
+
+</div>
+
+</body>
+</html>

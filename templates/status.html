@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ration Card Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ration Card Details</h1>
+
+        <div class="result-card">
+            <h2>{{ card[1] }}</h2>
+
+            <p><strong>Card Number:</strong> {{ card[0] }}</p>
+            <p><strong>District:</strong> {{ card[2] }}</p>
+            <p><strong>Fair Price Shop:</strong> {{ card[3] }}</p>
+            <p><strong>Card Type:</strong> {{ card[4] }}</p>
+
+            <p><strong>Status:</strong>
+                {% if card[5] == "Active" %}
+                    <span class="active">ACTIVE</span>
+                {% else %}
+                    <span class="inactive">INACTIVE</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="/">← Check Another Card</a>
+    </div>
+
+</body>
+</html>

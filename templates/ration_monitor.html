@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Ration Monitoring</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #f3f6fb;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+        .container { max-width: 1250px; margin: auto; }
+        h1, h2 { color: #173b5e; }
+        .panel {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+        .links { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            background: #176b55;
+        }
+        label { display: block; font-weight: bold; margin: 12px 0 6px; }
+        select, button {
+            padding: 11px;
+            border: 1px solid #ccd5df;
+            border-radius: 6px;
+            min-width: 160px;
+        }
+        button {
+            background: #176b55;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: end;
+        }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+        th { background: #173b5e; color: white; }
+        .notice {
+            padding: 13px;
+            background: #fff4d6;
+            color: #765500;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        .demo { color: #9a6700; font-weight: bold; }
+        .received { color: #16834a; font-weight: bold; }
+        .shortage { color: #c0392b; font-weight: bold; }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 14px; }
+            select, button { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Monthly Ration Monitoring</h1>
+
+    <div class="links">
+        <a class="btn" href="{{ url_for('analytics_dashboard') }}">Back to Analytics</a>
+        <a class="btn" href="{{ url_for('admin_dashboard') }}">Manage Cards</a>
+        <a class="btn" href="{{ url_for('live_distribution') }}">Live Distribution</a>
+    </div>
+
+    <div class="panel">
+        <h2>Filter Transactions</h2>
+
+        <form method="GET" action="{{ url_for('ration_monitor') }}" class="filters">
+            <div>
+                <label for="card_number">Ration Card</label>
+                <select name="card_number" id="card_number">
+                    <option value="">All Cards</option>
+                    {% for card in cards %}
+                    <option value="{{ card['card_number'] }}"
+                        {% if selected_card == card['card_number'] %}selected{% endif %}>
+                        {{ card['card_number'] }} - {{ card['holder_name'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="month">Month</label>
+                <select name="month" id="month">
+                    <option value="">All Months</option>
+                    {% for number, name in [
+                        (1,'January'), (2,'February'), (3,'March'),
+                        (4,'April'), (5,'May'), (6,'June'),
+                        (7,'July'), (8,'August'), (9,'September'),
+                        (10,'October'), (11,'November'), (12,'December')
+                    ] %}
+                    <option value="{{ number }}"
+                        {% if selected_month == number %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Apply Filter</button>
+            <a class="btn" href="{{ url_for('ration_monitor') }}">Reset</a>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Monthly Ration Transactions</h2>
+
+        <div class="notice">
+            Demo records are sample data entered for project demonstration.
+            They are not verified government distribution records.
+            A missing transaction does not prove that ration was not delivered.
+        </div>
+
+        <br>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Card Number</th>
+                        <th>Holder</th>
+                        <th>District</th>
+                        <th>FPS Shop</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                        <th>Commodity</th>
+                        <th>Expected (kg)</th>
+                        <th>Received (kg)</th>
+                        <th>Shortage (kg)</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                        <th>Data Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in transactions %}
+                    <tr>
+                        <td>{{ item.card_number }}</td>
+                        <td>{{ item.holder_name }}</td>
+                        <td>{{ item.district }}</td>
+                        <td>{{ item.shop_number }}</td>
+                        <td>{{ item.month_name }}</td>
+                        <td>{{ item.year }}</td>
+                        <td>{{ item.commodity }}</td>
+                        <td>{{ "%.2f"|format(item.expected) }}</td>
+                        <td>{{ "%.2f"|format(item.received) }}</td>
+                        <td class="{% if item.shortage > 0 %}shortage{% endif %}">
+                            {{ "%.2f"|format(item.shortage) }}
+                        </td>
+                        <td class="{% if item.status == 'Received' %}received{% endif %}">
+                            {{ item.status }}
+                        </td>
+                        <td>{{ item.reason }}</td>
+                        <td class="demo">{{ item.data_type }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="13">No transactions found for this filter.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

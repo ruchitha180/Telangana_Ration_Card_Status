@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telangana Ration Card Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Telangana Civil Supplies</h1>
+        <h2>Fair Price Shop Card Status</h2>
+
+        <p>Check your ration card status online</p>
+
+        <form action="/check_status" method="POST">
+            <input
+                type="text"
+                name="card_number"
+                placeholder="Enter your ration card number"
+                required
+            >
+
+            <button type="submit">Check Status</button>
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+<p>
+    <a href="/login">Admin Login</a>
+</p>
+    </div>
+
+</body>
+</html>
